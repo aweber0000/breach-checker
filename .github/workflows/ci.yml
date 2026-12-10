@@ -113,6 +113,9 @@ jobs:
           docker tag $BACKEND_IMAGE:$GITHUB_SHA $BACKEND_IMAGE:latest
           docker tag $FRONTEND_IMAGE:$GITHUB_SHA $FRONTEND_IMAGE:latest
 
+      - name: Logowanie do GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
       - name: Zpushowanie tagów
         run: |
           docker push $BACKEND_IMAGE:latest
