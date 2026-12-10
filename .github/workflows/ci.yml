@@ -106,7 +106,9 @@ jobs:
           echo "FRONTEND_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/breach-checker-frontend" >> "$GITHUB_ENV"
 
       - name: Pobranie obrazów
-        run: docker pull $BACKEND_IMAGE:$GITHUB_SHA $FRONTEND_IMAGE:$GITHUB_SHA
+        run: |
+          docker pull $BACKEND_IMAGE:$GITHUB_SHA
+          docker pull $FRONTEND_IMAGE:$GITHUB_SHA
 
       - name: Stworzenie i zpushowanie tagów
         run: |
