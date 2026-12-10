@@ -40,7 +40,7 @@ jobs:
       - name: Logowanie do GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Budowanie obrazu produkcyjnego
-        run: docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" backend
+        run: docker build -t "$IMAGE:$GITHUB_SHA" backend
       - name: Publikacja
         run: docker push --all-tags "$IMAGE"
 
@@ -57,7 +57,7 @@ jobs:
       - name: Logowanie do GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
       - name: Budowanie obrazu produkcyjnego
-        run: docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" frontend
+        run: docker build -t "$IMAGE:$GITHUB_SHA" frontend
       - name: Publikacja
         run: docker push --all-tags "$IMAGE"
 
@@ -92,3 +92,27 @@ jobs:
       - name: Logi przy błędzie
         if: failure()
         run: docker compose logs
+
+  promote:
+    needs: verify
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Nazwa obrazu z tego commita
+        run: |
+          echo "BACKEND_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/breach-checker-backend" >> "$GITHUB_ENV"
+          echo "FRONTEND_IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/breach-checker-frontend" >> "$GITHUB_ENV"
+
+      - name: Pobranie obrazów
+        run: docker pull $BACKEND_IMAGE:$GITHUB_SHA $FRONTEND_IMAGE:$GITHUB_SHA
+
+      - name: Stworzenie i zpushowanie tagów
+        run: |
+          docker tag $BACKEND_IMAGE:$GITHUB_SHA $BACKEND_IMAGE:latest
+          docker tag $FRONTEND_IMAGE:$GITHUB_SHA $FRONTEND_IMAGE:latest
+
+      - name: Zpushowanie tagów
+        run: |
+          docker push $BACKEND_IMAGE:latest
+          docker push $FRONTEND_IMAGE:latest
