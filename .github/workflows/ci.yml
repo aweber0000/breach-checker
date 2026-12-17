@@ -89,10 +89,12 @@ jobs:
             -d '{"hash":"7c4a8d09ca3762af61e59520943dc26494f8941b"}' \
             http://localhost:8080/api/check | grep '"found":true'
           curl --fail -sS http://localhost:8080/
+      - name: Usługa log zapisała próbę
+        run: |
+          docker compose logs log | grep "'hash_prefix': '7c4a8'"
       - name: Logi przy błędzie
         if: failure()
         run: docker compose logs
-
   promote:
     needs: verify
     runs-on: ubuntu-24.04
